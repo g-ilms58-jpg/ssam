@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import TemplateCard from "@/components/TemplateCard";
+import AiRecommend from "./AiRecommend";
 import { inputCls } from "@/components/ui";
 import { cleanQuery, useDepartments } from "@/lib/data";
 import { DOC_TYPE_LABEL, type DocType, type Template } from "@/lib/types";
@@ -44,6 +45,7 @@ export default function Library() {
 
   return (
     <div>
+      <AiRecommend favIds={favIds} onToggleFavorite={toggle} />
       <div className="mb-5 grid gap-2 rounded-xl border border-gray-200 bg-white p-4 sm:grid-cols-[1fr_auto_auto_auto]">
         <input
           className={inputCls}

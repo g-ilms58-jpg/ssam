@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { stashHandoff } from "@/components/DocActions";
 import { FormLayout } from "@/components/DocFields";
+import AiFillBox from "./AiFillBox";
 import { WhenFields } from "@/components/FormParts";
 import ResultPanel from "@/components/ResultPanel";
 import { Card, Field, SmallButton, Text, TextArea } from "@/components/ui";
@@ -40,6 +41,28 @@ export default function BatchForm() {
     <FormLayout
       form={
         <>
+          <AiFillBox
+            onFill={(r) =>
+              setV((p) => {
+                // AI가 찾은 값만 채우고, 빈 값은 기존 입력을 유지
+                const pick = (k: keyof typeof r & keyof BatchInput) => ((r[k] as string)?.trim() ? (r[k] as string).trim() : (p[k] as string));
+                return {
+                  ...p,
+                  subject: pick("subject"),
+                  purpose: pick("purpose"),
+                  date: /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : p.date,
+                  endDate: /^\d{4}-\d{2}-\d{2}$/.test(r.endDate) ? r.endDate : p.endDate,
+                  startTime: /^\d{2}:\d{2}$/.test(r.startTime) ? r.startTime : p.startTime,
+                  endTime: /^\d{2}:\d{2}$/.test(r.endTime) ? r.endTime : p.endTime,
+                  place: pick("place"),
+                  target: pick("target"),
+                  manager: pick("manager"),
+                  contact: pick("contact"),
+                  outputs: r.outputs.length ? OUTPUTS.map((o) => o.key).filter((k) => r.outputs.includes(k)) : p.outputs,
+                };
+              })
+            }
+          />
           <Card title="① 업무 기본 정보" action={<SmallButton onClick={reset}>새로 작성</SmallButton>}>
             <Field label="업무명" required>
               <Text value={v.subject} onChange={set("subject")} placeholder="예: 2026학년도 과학 체험 캠프" />

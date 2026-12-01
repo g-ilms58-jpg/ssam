@@ -17,7 +17,7 @@ export default function AdminUsers() {
   const { supabase, profile: me } = useAuth();
   const [users, setUsers] = useState<Profile[] | null>(null);
   const [q, setQ] = useState("");
-  const [stats, setStats] = useState({ publicTemplates: 0, pendingTemplates: 0 });
+  const [stats, setStats] = useState({ publicTemplates: 0, pendingTemplates: 0, aiCalls: 0, aiWon: 0 });
 
   const load = useCallback(async () => {
     const { data } = await supabase.from("profiles").select("*").order("created_at", { ascending: false });
@@ -27,7 +27,19 @@ export default function AdminUsers() {
         supabase.from("templates").select("id", { count: "exact", head: true }).eq("status", s),
       ),
     );
-    setStats({ publicTemplates: pub.count ?? 0, pendingTemplates: pen.count ?? 0 });
+    // 이번 달 AI 사용량 (토큰 수만 기록되며 문서 내용은 저장하지 않음)
+    const monthStart = new Date();
+    monthStart.setDate(1);
+    monthStart.setHours(0, 0, 0, 0);
+    const { data: usage } = await supabase
+      .from("ai_usage")
+      .select("input_tokens, output_tokens")
+      .gte("created_at", monthStart.toISOString())
+      .limit(10000);
+    const rows = (usage ?? []) as { input_tokens: number; output_tokens: number }[];
+    // Claude Opus 5.5 기준 입력 $4 / 출력 $20 (100만 토큰당), 1달러 = 1,400원으로 어림
+    const usd = rows.reduce((s, r) => s + (r.input_tokens * 4 + r.output_tokens * 20) / 1_000_000, 0);
+    setStats({ publicTemplates: pub.count ?? 0, pendingTemplates: pen.count ?? 0, aiCalls: rows.length, aiWon: Math.round(usd * 1400) });
   }, [supabase]);
 
   useEffect(() => {
@@ -55,13 +67,15 @@ export default function AdminUsers() {
 
   return (
     <div>
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
         {[
           ["전체 사용자", users.length],
           ["승인 대기", count("pending")],
           ["관리자", count("admin")],
           ["공개 양식", stats.publicTemplates],
           ["승인 대기 양식", stats.pendingTemplates],
+          ["이번 달 AI 사용", `${stats.aiCalls}회`],
+          ["AI 예상 비용(월)", `약 ${stats.aiWon.toLocaleString()}원`],
         ].map(([label, n]) => (
           <div key={label} className="rounded-xl border border-gray-200 bg-white p-4">
             <div className="text-xs text-gray-500">{label}</div>

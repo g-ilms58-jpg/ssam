@@ -146,6 +146,19 @@ export default function DocActions({
         <button
           type="button"
           disabled={!body.trim()}
+          onClick={() => {
+            try {
+              sessionStorage.setItem("ssam:polish-input", JSON.stringify({ text: body, mode: "AI 검토" }));
+            } catch {}
+            router.push("/polish");
+          }}
+          className="rounded-lg border border-violet-300 px-3 py-1.5 text-sm text-violet-700 hover:bg-violet-50 disabled:opacity-50"
+        >
+          ✨ AI 검토·다듬기
+        </button>
+        <button
+          type="button"
+          disabled={!body.trim()}
           onClick={registerTemplate}
           className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
         >

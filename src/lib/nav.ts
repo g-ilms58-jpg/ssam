@@ -14,7 +14,7 @@ export const NAV: NavSection[] = [
       { label: "가정통신문", href: "/letter" },
       { label: "협의회 문서", href: "/meeting" },
       { label: "문서 일괄 생성", href: "/batch" },
-      { label: "문서 다듬기" },
+      { label: "문서 다듬기 (AI)", href: "/polish" },
     ],
   },
   {
