@@ -1,5 +1,5 @@
 export type NavItem = { label: string; href?: string };
-export type NavSection = { title: string; items: NavItem[] };
+export type NavSection = { title: string; items: NavItem[]; adminOnly?: boolean };
 
 // href가 없는 메뉴는 이후 단계에서 개발 예정 ("준비 중" 표시)
 export const NAV: NavSection[] = [
@@ -20,16 +20,20 @@ export const NAV: NavSection[] = [
   {
     title: "문서 관리 및 공유",
     items: [
-      { label: "공용 자료실" },
-      { label: "나의 문서함" },
-      { label: "즐겨찾기" },
-      { label: "양식 등록" },
-      { label: "문서 검색" },
+      { label: "공용 자료실", href: "/library" },
+      { label: "나의 문서함", href: "/my" },
+      { label: "즐겨찾기", href: "/favorites" },
+      { label: "양식 등록", href: "/templates/new" },
       { label: "최근 사용 양식" },
     ],
   },
   {
     title: "시스템 관리",
-    items: [{ label: "사용자 관리" }, { label: "양식 관리" }, { label: "환경 설정" }],
+    adminOnly: true,
+    items: [
+      { label: "양식 승인·관리", href: "/admin/templates" },
+      { label: "사용자 관리", href: "/admin/users" },
+      { label: "학교·부서 설정", href: "/admin/settings" },
+    ],
   },
 ];

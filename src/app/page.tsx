@@ -60,7 +60,7 @@ export default function Home() {
           <h2 className="mb-3 font-semibold">안전하게 사용해요</h2>
           <ul className="space-y-1.5 text-sm text-gray-600">
             <li>• 학생 개인정보·민감 정보는 입력하지 마세요.</li>
-            <li>• 작성 내용은 이 브라우저에만 임시 저장되며 서버로 전송되지 않습니다.</li>
+            <li>• 작성 중인 내용은 이 브라우저에 임시 저장되고, &apos;문서함에 저장&apos;한 문서는 본인만 볼 수 있습니다.</li>
             <li>• 문서번호·예산은 입력한 값만 사용하고 임의로 만들지 않습니다.</li>
             <li>• 생성 문서는 사용 전에 반드시 직접 확인해 주세요.</li>
             <li>• 실제 결재나 메시지 발송은 하지 않습니다.</li>

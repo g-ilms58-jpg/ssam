@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { NAV } from "@/lib/nav";
+import { AuthProvider, useAuth } from "./AuthProvider";
 
 function ShareButton() {
   const [done, setDone] = useState(false);
@@ -22,15 +23,34 @@ function ShareButton() {
   );
 }
 
+function UserBox() {
+  const { profile, signOut } = useAuth();
+  if (!profile) return null;
+  return (
+    <div className="rounded-lg bg-gray-50 p-3 text-sm">
+      <div className="font-medium">
+        {profile.name || "이름 미설정"}
+        {profile.role === "admin" && <span className="ml-1 rounded bg-brand-100 px-1.5 py-0.5 text-[10px] text-brand-700">관리자</span>}
+      </div>
+      <div className="truncate text-xs text-gray-500">{profile.department || "부서 미설정"} · {profile.email}</div>
+      <div className="mt-2 flex gap-3 text-xs">
+        <Link href="/settings" className="text-brand-600 hover:underline">내 설정</Link>
+        <button type="button" onClick={signOut} className="text-gray-500 hover:underline">로그아웃</button>
+      </div>
+    </div>
+  );
+}
+
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const { isAdmin } = useAuth();
   return (
     <nav className="flex h-full flex-col gap-6 overflow-y-auto p-4">
       <Link href="/" onClick={onNavigate} className="block px-2">
         <div className="text-xl font-bold text-brand-600">쌤비서 SSAM</div>
         <div className="text-xs text-gray-500">선생님의 스마트 업무 파트너</div>
       </Link>
-      {NAV.map((section) => (
+      {NAV.filter((s) => !s.adminOnly || isAdmin).map((section) => (
         <div key={section.title}>
           <div className="mb-1 px-2 text-xs font-semibold text-gray-400">{section.title}</div>
           <ul className="space-y-0.5">
@@ -59,14 +79,65 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           </ul>
         </div>
       ))}
-      <div className="mt-auto">
+      <div className="mt-auto space-y-3">
+        <UserBox />
         <ShareButton />
       </div>
     </nav>
   );
 }
 
-export default function AppShell({ children }: { children: React.ReactNode }) {
+function CenterMessage({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-screen items-center justify-center px-4">
+      <div className="max-w-md rounded-2xl border border-gray-200 bg-white p-8 text-center">{children}</div>
+    </div>
+  );
+}
+
+function Gate({ children }: { children: React.ReactNode }) {
+  const { loading, user, profile, signOut } = useAuth();
+  if (loading || !user) return <CenterMessage><p className="text-gray-500">불러오는 중…</p></CenterMessage>;
+  if (!profile)
+    return (
+      <CenterMessage>
+        <p className="font-semibold">계정 정보를 불러오지 못했습니다.</p>
+        <p className="mt-2 text-sm text-gray-500">잠시 후 새로고침해 주세요. 계속되면 관리자에게 문의하세요.</p>
+        <button type="button" onClick={signOut} className="mt-4 text-sm text-brand-600 hover:underline">로그아웃</button>
+      </CenterMessage>
+    );
+  if (profile.role === "pending")
+    return (
+      <CenterMessage>
+        <div className="text-4xl">⏳</div>
+        <p className="mt-3 text-lg font-semibold">관리자 승인을 기다리고 있어요</p>
+        <p className="mt-2 text-sm text-gray-500">
+          {profile.email} 계정으로 가입 신청되었습니다.
+          <br />
+          관리자가 승인하면 바로 사용할 수 있습니다.
+        </p>
+        <div className="mt-5 flex justify-center gap-4 text-sm">
+          <button type="button" onClick={() => window.location.reload()} className="text-brand-600 hover:underline">새로고침</button>
+          <button type="button" onClick={signOut} className="text-gray-500 hover:underline">로그아웃</button>
+        </div>
+      </CenterMessage>
+    );
+  return <>{children}</>;
+}
+
+function ProfileNudge() {
+  const { profile } = useAuth();
+  const pathname = usePathname();
+  if (!profile || (profile.name && profile.department) || pathname === "/settings") return null;
+  return (
+    <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
+      이름과 소속 부서를 설정하면 양식 등록·검색이 편해집니다.{" "}
+      <Link href="/settings" className="font-medium underline">내 설정으로 이동</Link>
+    </div>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="flex min-h-screen">
@@ -92,8 +163,25 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </button>
           <Link href="/" className="font-bold text-brand-600">쌤비서 SSAM</Link>
         </header>
+        <ProfileNudge />
         <main className="flex-1">{children}</main>
       </div>
     </div>
+  );
+}
+
+export default function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const bare = pathname.startsWith("/login") || pathname.startsWith("/auth");
+  return (
+    <AuthProvider>
+      {bare ? (
+        children
+      ) : (
+        <Gate>
+          <Shell>{children}</Shell>
+        </Gate>
+      )}
+    </AuthProvider>
   );
 }

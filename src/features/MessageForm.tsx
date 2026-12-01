@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
+import { useAuth } from "@/components/AuthProvider";
+import DocActions, { LoadedNotice, useDocLoader } from "@/components/DocActions";
 import ResultPanel from "@/components/ResultPanel";
 import { FormLayout } from "@/components/DocFields";
 import { Card, Chips, DateInput, Field, SmallButton, Text, TextArea, TimeInput, Toggle } from "@/components/ui";
@@ -16,15 +18,32 @@ import {
 import { useLocalState } from "@/lib/useLocalState";
 
 export default function MessageForm() {
-  const [v, setV, reset] = useLocalState<MessageInput>("ssam:message", emptyMessage);
+  const { profile } = useAuth();
+  const [v, setV, resetState] = useLocalState<MessageInput>("ssam:message", emptyMessage);
   const set = <K extends keyof MessageInput>(k: K) => (val: MessageInput[K]) => setV((p) => ({ ...p, [k]: val }));
   const result = useMemo(() => generateMessage(v), [v]);
   const fileTitle = v.subject.trim() ? `[${v.type}] ${v.subject.trim()}` : "메시지";
+  const { docId, setDocId, source } = useDocLoader("message", setV, emptyMessage);
+  const defaultTone = (TONES as readonly string[]).includes(profile?.default_tone ?? "")
+    ? (profile!.default_tone as MessageInput["tone"])
+    : null;
+
+  // 새로 작성할 때는 내 설정의 기본 문체를 사용
+  const isBlank = JSON.stringify({ ...v, tone: "" }) === JSON.stringify({ ...emptyMessage, tone: "" });
+  useEffect(() => {
+    if (defaultTone && isBlank && v.tone !== defaultTone) setV((p) => ({ ...p, tone: defaultTone }));
+  }, [defaultTone, isBlank, v.tone, setV]);
+
+  const reset = () => {
+    resetState();
+    setDocId(null);
+  };
 
   return (
     <FormLayout
       form={
         <>
+          <LoadedNotice text={source} />
           <Card title="보낼 대상과 유형" action={<SmallButton onClick={reset}>새로 작성</SmallButton>}>
             <Field label="전달 대상">
               <Chips options={TARGETS} value={v.target} onChange={set("target")} />
@@ -91,7 +110,16 @@ export default function MessageForm() {
           </Card>
         </>
       }
-      result={<ResultPanel text={result.text} warnings={result.warnings} filename={fileTitle} />}
+      result={
+        <ResultPanel
+          text={result.text}
+          warnings={result.warnings}
+          filename={fileTitle}
+          actions={(shown) => (
+            <DocActions docType="message" title={fileTitle} body={shown} content={v} docId={docId} setDocId={setDocId} />
+          )}
+        />
+      }
     />
   );
 }

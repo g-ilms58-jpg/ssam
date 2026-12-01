@@ -33,12 +33,15 @@ export default function ResultPanel({
   warnings,
   filename,
   extra,
+  actions,
 }: {
   title?: string;
   text: string;
   warnings: string[];
   filename: string;
   extra?: React.ReactNode;
+  /** 화면에 보이는(직접 수정 반영된) 본문을 받아 저장 버튼 등을 그린다 */
+  actions?: (shownText: string) => React.ReactNode;
 }) {
   const [edited, setEdited] = useState<string | null>(null);
   const { copied, copy } = useCopy();
@@ -108,6 +111,7 @@ export default function ResultPanel({
       )}
 
       {extra}
+      {actions?.(shown)}
 
       {warnings.length > 0 && (
         <ul className="mt-4 space-y-1 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">

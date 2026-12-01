@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import DocActions, { LoadedNotice, useDocLoader } from "@/components/DocActions";
 import ResultPanel from "@/components/ResultPanel";
 import { AttachmentsEditor, FormLayout, RelatedDocsEditor } from "@/components/DocFields";
 import { Card, Chips, DateInput, Field, SmallButton, Text, TextArea, TimeInput, inputCls } from "@/components/ui";
@@ -9,7 +10,12 @@ import { formatAmount, formatNumber, toNumber } from "@/lib/korean";
 import { useLocalState } from "@/lib/useLocalState";
 
 export default function DraftForm() {
-  const [v, setV, reset] = useLocalState<DraftInput>("ssam:draft", emptyDraft);
+  const [v, setV, resetState] = useLocalState<DraftInput>("ssam:draft", emptyDraft);
+  const { docId, setDocId, source } = useDocLoader("draft", setV, emptyDraft);
+  const reset = () => {
+    resetState();
+    setDocId(null);
+  };
   const set = <K extends keyof DraftInput>(k: K) => (val: DraftInput[K]) => setV((p) => ({ ...p, [k]: val }));
   const result = useMemo(() => generateDraft(v), [v]);
   const amount = toNumber(v.budgetAmount);
@@ -28,6 +34,7 @@ export default function DraftForm() {
     <FormLayout
       form={
         <>
+          <LoadedNotice text={source} />
           <Card title="기안 유형" action={<SmallButton onClick={reset}>새로 작성</SmallButton>}>
             <Chips options={DRAFT_TYPES} value={v.type} onChange={changeType} />
           </Card>
@@ -128,6 +135,16 @@ export default function DraftForm() {
           text={result.text}
           warnings={result.warnings}
           filename={result.title || "내부결재 기안문"}
+          actions={(shown) => (
+            <DocActions
+              docType="draft"
+              title={result.title || "내부결재 기안문"}
+              body={result.title ? `제목: ${result.title}\n\n${shown}` : shown}
+              content={v}
+              docId={docId}
+              setDocId={setDocId}
+            />
+          )}
         />
       }
     />

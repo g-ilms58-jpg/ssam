@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import DocActions, { LoadedNotice, useDocLoader } from "@/components/DocActions";
 import ResultPanel, { useCopy } from "@/components/ResultPanel";
 import { AttachmentsEditor, FormLayout, RelatedDocsEditor } from "@/components/DocFields";
 import { Card, Chips, DateInput, Field, SmallButton, Text, inputCls } from "@/components/ui";
@@ -31,7 +32,12 @@ function NumberCell({ value, onChange, placeholder }: { value: string; onChange:
 }
 
 export default function PurchaseForm() {
-  const [v, setV, reset] = useLocalState<PurchaseInput>("ssam:purchase", emptyPurchase);
+  const [v, setV, resetState] = useLocalState<PurchaseInput>("ssam:purchase", emptyPurchase);
+  const { docId, setDocId, source } = useDocLoader("purchase", setV, emptyPurchase);
+  const reset = () => {
+    resetState();
+    setDocId(null);
+  };
   const set = <K extends keyof PurchaseInput>(k: K) => (val: PurchaseInput[K]) => setV((p) => ({ ...p, [k]: val }));
   const result = useMemo(() => generatePurchase(v), [v]);
   const sum = total(v.items);
@@ -44,6 +50,7 @@ export default function PurchaseForm() {
     <FormLayout
       form={
         <>
+          <LoadedNotice text={source} />
           <Card title="품의 종류" action={<SmallButton onClick={reset}>새로 작성</SmallButton>}>
             <Chips options={PURCHASE_CATEGORIES} value={v.category} onChange={set("category")} />
           </Card>
@@ -122,6 +129,16 @@ export default function PurchaseForm() {
           text={result.text}
           warnings={result.warnings}
           filename={result.title || "물품 구입 품의"}
+          actions={(shown) => (
+            <DocActions
+              docType="purchase"
+              title={result.title || "물품 구입 품의"}
+              body={result.title ? `제목: ${result.title}\n\n${shown}` : shown}
+              content={v}
+              docId={docId}
+              setDocId={setDocId}
+            />
+          )}
           extra={
             result.basis && (
               <div className="mt-4">
