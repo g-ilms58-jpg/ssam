@@ -68,3 +68,15 @@ export type AiResult = {
 };
 
 export const MAX_INPUT_CHARS = 12000;
+
+// 비용 절감: 간단한 작업은 Haiku, 정확성이 중요한 검토·재작성은 Sonnet
+export const MODEL_LIGHT = "claude-haiku-5-5";
+export const MODEL_HEAVY = "claude-sonnet-5-5";
+export const HEAVY_TASKS: AiTask["task"][] = ["review", "rewrite"];
+
+/** 100만 토큰당 달러 (입력, 출력) — 관리자 화면 비용 어림용 */
+export const PRICE: Record<string, [number, number]> = {
+  "claude-haiku-5-5": [0.1, 0.5],
+  "claude-sonnet-5-5": [2, 10],
+  "claude-opus-5-5": [4, 20],
+};

@@ -6,7 +6,10 @@ import type { z } from "zod";
 import { sensitiveWarnings } from "@/lib/generators/common";
 import {
   FillResult,
+  HEAVY_TASKS,
   MAX_INPUT_CHARS,
+  MODEL_HEAVY,
+  MODEL_LIGHT,
   POLISH_MODES,
   PolishResult,
   RecommendResult,
@@ -19,7 +22,9 @@ import { createClient } from "@/lib/supabase/server";
 
 export const maxDuration = 120;
 
-const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
+// 환경변수로 바꿀 수 있음 (CLAUDE_MODEL_LIGHT / CLAUDE_MODEL_HEAVY)
+const LIGHT = process.env.CLAUDE_MODEL_LIGHT || MODEL_LIGHT;
+const HEAVY = process.env.CLAUDE_MODEL_HEAVY || MODEL_HEAVY;
 const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT || 40);
 
 const BASE_RULES = `당신은 한국 중학교 교직원의 학교 행정 문서 작성을 돕는 도우미입니다.
@@ -169,13 +174,17 @@ export async function POST(request: NextRequest) {
 
   // 5) Claude 호출 (구조화된 응답)
   const spec = specFor(body, templatesJson);
+  const model = HEAVY_TASKS.includes(body.task) ? HEAVY : LIGHT;
+  // 안전 분류기 거부 시 서버 측 대체 모델 (Haiku에는 이 기능이 없음)
+  const fallback = model.startsWith("claude-haiku")
+    ? {}
+    : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const };
   const client = new Anthropic();
   try {
     const response = await client.beta.messages.parse({
-      model: MODEL,
+      model,
       max_tokens: spec.maxTokens,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+      ...fallback,
       system: spec.system,
       messages: [{ role: "user", content: spec.user }],
       output_config: { effort: spec.effort, format: betaZodOutputFormat(spec.schema) },

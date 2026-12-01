@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { SmallButton, inputCls } from "@/components/ui";
+import { HEAVY_TASKS, MODEL_HEAVY, MODEL_LIGHT, PRICE, type AiTask } from "@/lib/ai/schemas";
 import { formatDateTime } from "@/lib/data";
 import type { Profile, Role } from "@/lib/types";
 
@@ -33,12 +34,15 @@ export default function AdminUsers() {
     monthStart.setHours(0, 0, 0, 0);
     const { data: usage } = await supabase
       .from("ai_usage")
-      .select("input_tokens, output_tokens")
+      .select("task, input_tokens, output_tokens")
       .gte("created_at", monthStart.toISOString())
       .limit(10000);
-    const rows = (usage ?? []) as { input_tokens: number; output_tokens: number }[];
-    // Claude Opus 5.5 기준 입력 $4 / 출력 $20 (100만 토큰당), 1달러 = 1,400원으로 어림
-    const usd = rows.reduce((s, r) => s + (r.input_tokens * 4 + r.output_tokens * 20) / 1_000_000, 0);
+    const rows = (usage ?? []) as { task: AiTask["task"]; input_tokens: number; output_tokens: number }[];
+    // 작업별 모델 단가로 어림 (1달러 = 1,400원)
+    const usd = rows.reduce((s, r) => {
+      const [inp, out] = PRICE[HEAVY_TASKS.includes(r.task) ? MODEL_HEAVY : MODEL_LIGHT];
+      return s + (r.input_tokens * inp + r.output_tokens * out) / 1_000_000;
+    }, 0);
     setStats({ publicTemplates: pub.count ?? 0, pendingTemplates: pen.count ?? 0, aiCalls: rows.length, aiWon: Math.round(usd * 1400) });
   }, [supabase]);
 
