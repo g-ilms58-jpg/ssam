@@ -1,38 +1,72 @@
-const menus = [
+import Link from "next/link";
+
+const READY = [
   {
-    title: "문서 작성",
-    items: ["메시지 작성", "내부결재 기안", "물품 구입 품의", "운영계획서", "결과보고서", "가정통신문", "협의회 문서", "문서 다듬기", "문서 일괄 생성"],
+    href: "/message",
+    emoji: "💬",
+    title: "메시지 작성",
+    desc: "교직원·학생·학부모 안내, 협조 요청, 감사 메시지를 대상과 문체에 맞게 작성합니다.",
   },
   {
-    title: "문서 관리 및 공유",
-    items: ["공용 자료실", "나의 문서함", "즐겨찾기", "양식 등록", "문서 검색", "최근 사용 양식"],
+    href: "/draft",
+    emoji: "📝",
+    title: "내부결재 기안",
+    desc: "관련 근거, 일시·요일, 소요 예산, 붙임까지 공문서 형식에 맞춰 기안문을 만듭니다.",
   },
   {
-    title: "시스템 관리",
-    items: ["사용자 관리", "양식 관리", "환경 설정"],
+    href: "/purchase",
+    emoji: "🧾",
+    title: "물품 구입 품의",
+    desc: "단가와 수량만 넣으면 소계·총액·산출 근거와 금액 한글 표기가 자동으로 완성됩니다.",
   },
 ];
 
+const AUTO = ["날짜 입력 시 요일 자동 표시", "금액 한글 변환 (금150,000원(금일십오만원))", "항목 번호 자동 정렬 (1. → 가. → 1) → 가))", "붙임·끝. 자동 작성", "누락 항목 확인", "작성 중 내용 자동 임시 저장"];
+
 export default function Home() {
   return (
-    <main className="mx-auto max-w-4xl px-4 py-12">
-      <header className="mb-10">
-        <h1 className="text-3xl font-bold">쌤비서 SSAM</h1>
-        <p className="mt-2 text-gray-500">선생님의 업무는 가볍게, 수업은 풍성하게!</p>
-      </header>
-      <div className="grid gap-6 sm:grid-cols-3">
-        {menus.map((m) => (
-          <section key={m.title} className="rounded-xl border border-gray-200 p-5">
-            <h2 className="mb-3 font-semibold">{m.title}</h2>
-            <ul className="space-y-1 text-sm text-gray-600">
-              {m.items.map((i) => (
-                <li key={i}>{i}</li>
-              ))}
-            </ul>
-          </section>
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-8">
+      <section className="mb-10 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 p-8 text-white">
+        <p className="text-sm opacity-80">선생님의 스마트 업무 파트너</p>
+        <h1 className="mt-1 text-3xl font-bold">쌤비서 SSAM</h1>
+        <p className="mt-3 text-lg">선생님의 업무는 가볍게, 수업은 풍성하게!</p>
+      </section>
+
+      <h2 className="mb-3 text-lg font-semibold">바로 시작하기</h2>
+      <div className="mb-10 grid gap-4 sm:grid-cols-3">
+        {READY.map((r) => (
+          <Link
+            key={r.href}
+            href={r.href}
+            className="group rounded-xl border border-gray-200 bg-white p-5 transition hover:border-brand-500 hover:shadow-md"
+          >
+            <div className="text-3xl">{r.emoji}</div>
+            <div className="mt-3 font-semibold group-hover:text-brand-600">{r.title} →</div>
+            <p className="mt-1 text-sm text-gray-500">{r.desc}</p>
+          </Link>
         ))}
       </div>
-      <p className="mt-10 text-xs text-gray-400">개발 환경 구축 완료 · 기능은 단계별로 추가됩니다.</p>
-    </main>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <section className="rounded-xl border border-gray-200 bg-white p-5">
+          <h2 className="mb-3 font-semibold">자동으로 처리해요</h2>
+          <ul className="space-y-1.5 text-sm text-gray-600">
+            {AUTO.map((a) => (
+              <li key={a}>✓ {a}</li>
+            ))}
+          </ul>
+        </section>
+        <section className="rounded-xl border border-gray-200 bg-white p-5">
+          <h2 className="mb-3 font-semibold">안전하게 사용해요</h2>
+          <ul className="space-y-1.5 text-sm text-gray-600">
+            <li>• 학생 개인정보·민감 정보는 입력하지 마세요.</li>
+            <li>• 작성 내용은 이 브라우저에만 임시 저장되며 서버로 전송되지 않습니다.</li>
+            <li>• 문서번호·예산은 입력한 값만 사용하고 임의로 만들지 않습니다.</li>
+            <li>• 생성 문서는 사용 전에 반드시 직접 확인해 주세요.</li>
+            <li>• 실제 결재나 메시지 발송은 하지 않습니다.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
   );
 }
