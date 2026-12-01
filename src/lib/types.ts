@@ -1,11 +1,15 @@
 export type Role = "pending" | "member" | "admin";
 export type TemplateStatus = "private" | "pending" | "public" | "rejected";
-export type DocType = "message" | "draft" | "purchase" | "other";
+export type DocType = "message" | "draft" | "purchase" | "plan" | "report" | "letter" | "meeting" | "other";
 
 export const DOC_TYPE_LABEL: Record<DocType, string> = {
   message: "메시지",
   draft: "내부결재 기안",
   purchase: "물품 구입 품의",
+  plan: "운영계획서",
+  report: "결과보고서",
+  letter: "가정통신문",
+  meeting: "협의회 문서",
   other: "기타 문서",
 };
 
@@ -14,6 +18,10 @@ export const DOC_TYPE_PATH: Partial<Record<DocType, string>> = {
   message: "/message",
   draft: "/draft",
   purchase: "/purchase",
+  plan: "/plan",
+  report: "/report",
+  letter: "/letter",
+  meeting: "/meeting",
 };
 
 export const STATUS_LABEL: Record<TemplateStatus, string> = {

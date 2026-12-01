@@ -27,6 +27,21 @@ export function useDepartments() {
   return departments;
 }
 
+/** 관리자가 '학교·부서 설정'에 넣은 학교 이름 */
+export function useSchoolName() {
+  const { supabase } = useAuth();
+  const [name, setName] = useState("");
+  useEffect(() => {
+    supabase
+      .from("app_settings")
+      .select("school_name")
+      .eq("id", 1)
+      .maybeSingle()
+      .then(({ data }) => setName((data?.school_name as string) ?? ""));
+  }, [supabase]);
+  return name;
+}
+
 const NEW_TEMPLATE_KEY = "ssam:new-template";
 
 export type TemplateDraft = { doc_type: DocType; title: string; body: string; content: Record<string, unknown> | null };

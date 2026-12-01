@@ -20,6 +20,19 @@ export function useDocLoader<T extends object>(docType: DocType, setValue: (v: T
     const params = new URLSearchParams(window.location.search);
     const doc = params.get("doc");
     const tpl = params.get("template");
+    // 문서 일괄 생성 화면에서 넘겨준 입력값
+    if (params.get("handoff")) {
+      const handed = takeHandoff<T>(docType);
+      window.history.replaceState(null, "", window.location.pathname);
+      if (!handed) return;
+      // 임시 저장값(localStorage) 불러오기가 끝난 뒤에 덮어써야 하므로 한 박자 늦게 적용
+      // (개발 모드의 effect 두 번 실행에도 한 번만 적용되도록 정리 함수는 두지 않음)
+      setTimeout(() => {
+        setValue({ ...empty, ...handed });
+        setSource("문서 일괄 생성에서 입력한 정보로 채웠습니다. 나머지 항목을 보완하세요.");
+      }, 0);
+      return;
+    }
     if (!doc && !tpl) return;
     (async () => {
       const { data } = await supabase
@@ -41,6 +54,25 @@ export function useDocLoader<T extends object>(docType: DocType, setValue: (v: T
   }, []);
 
   return { docId, setDocId, source };
+}
+
+const handoffKey = (docType: DocType) => `ssam:handoff:${docType}`;
+
+/** 다른 화면(일괄 생성 등)에서 작성 화면으로 입력값 넘기기 */
+export function stashHandoff(docType: DocType, value: object) {
+  try {
+    sessionStorage.setItem(handoffKey(docType), JSON.stringify(value));
+  } catch {}
+}
+
+function takeHandoff<T>(docType: DocType): Partial<T> | null {
+  try {
+    const raw = sessionStorage.getItem(handoffKey(docType));
+    sessionStorage.removeItem(handoffKey(docType));
+    return raw ? (JSON.parse(raw) as Partial<T>) : null;
+  } catch {
+    return null;
+  }
 }
 
 export function LoadedNotice({ text }: { text: string }) {

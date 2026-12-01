@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { textToBlocks, type Block } from "@/lib/doc/blocks";
+import { downloadDocx } from "@/lib/doc/docx";
 
 export function useCopy() {
   const [copied, setCopied] = useState<string | null>(null);
@@ -34,17 +36,33 @@ export default function ResultPanel({
   filename,
   extra,
   actions,
+  blocks,
 }: {
   title?: string;
   text: string;
   warnings: string[];
   filename: string;
   extra?: React.ReactNode;
+  /** 표·사진 자리 등이 있는 문서의 구조 (DOCX용). 없으면 텍스트에서 만든다 */
+  blocks?: Block[];
   /** 화면에 보이는(직접 수정 반영된) 본문을 받아 저장 버튼 등을 그린다 */
   actions?: (shownText: string) => React.ReactNode;
 }) {
   const [edited, setEdited] = useState<string | null>(null);
+  const [making, setMaking] = useState(false);
   const { copied, copy } = useCopy();
+
+  const saveDocx = async () => {
+    setMaking(true);
+    try {
+      // 직접 수정했으면 수정한 텍스트 기준으로 만든다
+      await downloadDocx(filename, edited === null && blocks ? blocks : textToBlocks(fullText));
+    } catch (e) {
+      alert(`DOCX 파일을 만들지 못했습니다: ${(e as Error).message}`);
+    } finally {
+      setMaking(false);
+    }
+  };
 
   // 직접 수정하지 않았으면 입력값이 바뀔 때마다 결과가 바로 갱신된다
   const shown = edited ?? text;
@@ -68,7 +86,15 @@ export default function ResultPanel({
             onClick={() => downloadTxt(filename, fullText)}
             className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
-            TXT 다운로드
+            TXT
+          </button>
+          <button
+            type="button"
+            onClick={saveDocx}
+            disabled={making}
+            className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+          >
+            {making ? "만드는 중…" : "DOCX(한글·워드)"}
           </button>
         </div>
       </div>

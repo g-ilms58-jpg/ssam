@@ -2,6 +2,24 @@ import Link from "next/link";
 
 const READY = [
   {
+    href: "/batch",
+    emoji: "⚡",
+    title: "문서 일괄 생성",
+    desc: "업무 정보를 한 번만 입력하면 기안문·계획서·메시지·가정통신문을 한꺼번에 만듭니다.",
+  },
+  {
+    href: "/plan",
+    emoji: "📋",
+    title: "운영계획서 · 결과보고서",
+    desc: "필요한 항목만 골라 일정·업무 분장·예산 표까지 갖춘 계획서와 결과보고서를 만듭니다.",
+  },
+  {
+    href: "/letter",
+    emoji: "✉️",
+    title: "가정통신문",
+    desc: "행사 안내, 참가 신청서, 설문조사를 절취선 회신서까지 포함해 만듭니다.",
+  },
+  {
     href: "/message",
     emoji: "💬",
     title: "메시지 작성",
