@@ -1,24 +1,47 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { weekdayOf } from "@/lib/korean";
+import { TONE, navItemFor } from "@/lib/nav";
 
 export const inputCls =
-  "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none placeholder:text-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
+  "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none transition placeholder:text-gray-400 hover:border-gray-300 focus:border-brand-300 focus:ring-4 focus:ring-brand-100/70";
+
+/** 제목 앞의 이모지를 떼어 낸다 ("💬 메시지 작성" → ["💬", "메시지 작성"]) */
+function splitIcon(title: string): [string | null, string] {
+  const m = title.match(/^(\S+)\s+(.+)$/);
+  if (m && !/[\p{L}\p{N}]/u.test(m[1])) return [m[1], m[2]];
+  return [null, title];
+}
 
 export function PageHeader({ title, desc }: { title: string; desc: string }) {
+  const pathname = usePathname();
+  const nav = navItemFor(pathname);
+  const tone = TONE[nav?.tone ?? "coral"];
+  const [icon, text] = splitIcon(title);
   return (
-    <div className="mb-6">
-      <h1 className="text-2xl font-bold">{title}</h1>
-      <p className="mt-1 text-sm text-gray-500">{desc}</p>
+    <div className="mb-8 flex items-start gap-4">
+      {icon && (
+        <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-[28px] ${tone.tile}`} aria-hidden>
+          {icon}
+        </div>
+      )}
+      <div className="min-w-0 pt-0.5">
+        <h1 className="text-2xl font-bold tracking-tight text-gray-900">{text}</h1>
+        <p className="mt-1 text-sm leading-6 text-gray-500">{desc}</p>
+      </div>
     </div>
   );
 }
 
 export function Card({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <section className="rounded-xl border border-gray-200 bg-white p-5">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-semibold">{title}</h2>
+    <section className="rounded-2xl border border-gray-200/70 bg-white p-5 shadow-soft sm:p-6">
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 font-semibold text-gray-800">
+          <span className="h-4 w-1 rounded-full bg-brand-300" aria-hidden />
+          {title}
+        </h2>
         {action}
       </div>
       <div className="space-y-4">{children}</div>
@@ -109,10 +132,10 @@ export function Chips<T extends string>({
           key={o}
           type="button"
           onClick={() => onChange(o)}
-          className={`rounded-full border px-3 py-1 text-sm transition ${
+          className={`rounded-full border px-3.5 py-1.5 text-sm transition ${
             value === o
-              ? "border-brand-500 bg-brand-500 text-white"
-              : "border-gray-300 bg-white text-gray-700 hover:border-brand-500"
+              ? "border-brand-300 bg-brand-100 font-semibold text-brand-700"
+              : "border-gray-200 bg-white text-gray-600 hover:border-brand-200 hover:bg-brand-50"
           }`}
         >
           {o}
@@ -130,7 +153,7 @@ export function DateInput({ value, onChange }: { value: string; onChange: (v: st
       <input type="date" className={inputCls} value={value} onChange={(e) => onChange(e.target.value)} />
       <span
         className={`w-10 shrink-0 text-center text-sm font-semibold ${
-          day === "토" ? "text-blue-600" : day === "일" ? "text-red-500" : "text-gray-600"
+          day === "토" ? "text-sky-600" : day === "일" ? "text-rose-500" : "text-gray-600"
         }`}
       >
         {day ? `(${day})` : ""}
@@ -170,10 +193,10 @@ export function SmallButton({
     variant === "primary"
       ? "bg-brand-500 text-white hover:bg-brand-600 border-brand-500"
       : variant === "danger"
-        ? "border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-300"
-        : "border-gray-300 text-gray-700 hover:bg-gray-50";
+        ? "border-gray-200 bg-white text-gray-400 hover:text-rose-500 hover:border-rose-200 hover:bg-rose-50"
+        : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:border-gray-300";
   return (
-    <button type="button" onClick={onClick} className={`rounded-lg border px-3 py-1.5 text-sm ${cls}`}>
+    <button type="button" onClick={onClick} className={`rounded-full border px-3.5 py-1.5 text-sm transition ${cls}`}>
       {children}
     </button>
   );

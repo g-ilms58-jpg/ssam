@@ -70,21 +70,23 @@ export default function ResultPanel({
   const fullText = title ? `제목: ${title}\n\n${shown}` : shown;
 
   return (
-    <section className="rounded-xl border border-gray-200 bg-white p-5">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">생성 결과</h2>
+    <section className="overflow-hidden rounded-3xl border border-brand-100 bg-white shadow-lift">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-brand-50 to-amber-50 px-5 py-3.5 sm:px-6">
+        <h2 className="flex items-center gap-2 font-bold text-gray-900">
+          <span aria-hidden>📄</span> 생성 결과
+        </h2>
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={() => copy("all", fullText)}
-            className="rounded-lg bg-brand-500 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-600"
+            className="rounded-full bg-brand-500 px-4 py-1.5 text-sm font-semibold text-white shadow-soft transition hover:bg-brand-600"
           >
             {copied === "all" ? "✓ 복사됨" : "전체 복사"}
           </button>
           <button
             type="button"
             onClick={() => downloadTxt(filename, fullText)}
-            className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-sm text-gray-700 transition hover:border-gray-300"
           >
             TXT
           </button>
@@ -92,13 +94,14 @@ export default function ResultPanel({
             type="button"
             onClick={saveDocx}
             disabled={making}
-            className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            className="rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-sm text-gray-700 transition hover:border-gray-300 disabled:opacity-50"
           >
             {making ? "만드는 중…" : "DOCX(한글·워드)"}
           </button>
         </div>
       </div>
 
+      <div className="p-5 sm:p-6">
       {title !== undefined && (
         <div className="mb-3">
           <div className="mb-1 flex items-center justify-between text-xs text-gray-500">
@@ -109,7 +112,7 @@ export default function ResultPanel({
               </button>
             )}
           </div>
-          <div className="rounded-lg bg-gray-50 px-3 py-2 text-sm font-semibold">{title || "—"}</div>
+          <div className="rounded-xl bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-800">{title || "—"}</div>
         </div>
       )}
 
@@ -123,7 +126,7 @@ export default function ResultPanel({
         value={shown}
         onChange={(e) => setEdited(e.target.value)}
         rows={Math.min(28, Math.max(10, shown.split("\n").length + 2))}
-        className="w-full rounded-lg border border-gray-200 bg-gray-50 p-3 font-mono text-[13px] leading-6 outline-none focus:border-brand-500 focus:bg-white"
+        className="w-full rounded-xl border border-gray-200 bg-[#fffdfa] p-4 font-mono text-[13px] leading-6 text-gray-800 outline-none transition focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-100/70"
         spellCheck={false}
       />
       {isStale && (
@@ -140,7 +143,7 @@ export default function ResultPanel({
       {actions?.(shown)}
 
       {warnings.length > 0 && (
-        <ul className="mt-4 space-y-1 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+        <ul className="mt-4 space-y-1 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
           {warnings.map((w) => (
             <li key={w}>⚠ {w}</li>
           ))}
@@ -149,6 +152,7 @@ export default function ResultPanel({
       <p className="mt-3 text-xs text-gray-400">
         생성된 문서는 사용 전에 반드시 내용을 확인하세요. 문서번호·예산 등은 입력한 값만 사용하며 임의로 만들지 않습니다.
       </p>
+      </div>
     </section>
   );
 }

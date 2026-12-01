@@ -1,18 +1,51 @@
 @import "tailwindcss";
 
+/*
+ * 쌤비서 디자인 토큰 — 따뜻한 파스텔
+ * 크림색 바탕 + 코랄 포인트. 회색(gray)도 따뜻한 베이지 톤으로 바꿔 화면 전체가 한 분위기로 보이게 한다.
+ */
 :root {
-  --background: #f6f7f9;
-  --foreground: #1f2328;
+  --background: #fcf8f3;
+  --foreground: #2d2722;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-brand-50: #eef5ff;
-  --color-brand-100: #d9e8ff;
-  --color-brand-500: #2f6fed;
-  --color-brand-600: #2259cf;
-  --color-brand-700: #1b47a6;
+
+  /* 포인트: 코랄 (흰 글씨가 올라가는 500~700은 대비를 위해 진하게) */
+  --color-brand-50: #fff5f0;
+  --color-brand-100: #ffe6dc;
+  --color-brand-200: #ffcdb9;
+  --color-brand-300: #fbad92;
+  --color-brand-400: #f2896a;
+  --color-brand-500: #e36a4c;
+  --color-brand-600: #cc563a;
+  --color-brand-700: #a6442d;
+
+  /* 회색 → 따뜻한 베이지 회색 */
+  --color-gray-50: #faf6f1;
+  --color-gray-100: #f3ede5;
+  --color-gray-200: #e9e1d6;
+  --color-gray-300: #d8cec1;
+  --color-gray-400: #a99f93;
+  --color-gray-500: #7f766b;
+  --color-gray-600: #635b52;
+  --color-gray-700: #4b443d;
+  --color-gray-800: #35302a;
+  --color-gray-900: #231f1b;
+
+  /* 모서리를 한 단계씩 더 둥글게 */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.375rem;
+  --radius-3xl: 1.75rem;
+
+  /* 카드용 부드러운 그림자 */
+  --shadow-soft: 0 1px 2px rgb(120 90 60 / 0.04), 0 4px 16px -6px rgb(120 90 60 / 0.10);
+  --shadow-lift: 0 2px 4px rgb(120 90 60 / 0.05), 0 12px 28px -10px rgb(120 90 60 / 0.22);
+
   --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
   --font-mono: ui-monospace, "D2Coding", Consolas, monospace;
 }
@@ -22,4 +55,14 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   word-break: keep-all;
+}
+
+::selection {
+  background: var(--color-brand-100);
+}
+
+/* 스크롤바를 얇고 따뜻한 색으로 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-gray-300) transparent;
 }

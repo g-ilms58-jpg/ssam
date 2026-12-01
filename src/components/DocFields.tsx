@@ -17,7 +17,7 @@ export function RelatedDocsEditor({ value, onChange }: { value: RelatedDoc[]; on
         <p className="text-sm text-gray-400">관련 공문이나 계획이 있으면 추가하세요. 없으면 비워 두셔도 됩니다.</p>
       )}
       {value.map((d, i) => (
-        <div key={i} className="grid gap-2 rounded-lg bg-gray-50 p-3 sm:grid-cols-[1fr_1fr_auto]">
+        <div key={i} className="grid gap-2 rounded-xl bg-gray-50 p-3 sm:grid-cols-[1fr_1fr_auto]">
           <input
             className={`${inputCls} sm:col-span-3`}
             placeholder="관련 문서명 (예: 2026학년도 교육과정 운영 계획)"

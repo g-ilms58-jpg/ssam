@@ -11,7 +11,7 @@ import { DOC_TYPE_LABEL, DOC_TYPE_PATH, STATUS_LABEL, type Template } from "@/li
 const STATUS_STYLE = {
   private: "bg-gray-100 text-gray-600",
   pending: "bg-amber-100 text-amber-700",
-  public: "bg-green-100 text-green-700",
+  public: "bg-emerald-100 text-emerald-700",
   rejected: "bg-red-100 text-red-600",
 };
 
@@ -112,7 +112,7 @@ export default function TemplateCard({
 }) {
   const [preview, setPreview] = useState(false);
   return (
-    <div className="flex flex-col rounded-xl border border-gray-200 bg-white p-4 transition hover:border-brand-500">
+    <div className="flex flex-col rounded-2xl border border-gray-200/70 bg-white p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lift">
       <div className="flex items-start justify-between gap-2">
         <button type="button" onClick={() => setPreview(true)} className="text-left font-semibold hover:text-brand-600">
           {t.title}
