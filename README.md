@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 쌤비서 SSAM
 
-## Getting Started
+> 선생님의 업무는 가볍게, 수업은 풍성하게!
 
-First, run the development server:
+교직원이 메시지, 내부결재 기안문, 운영계획서 등 학교 업무 문서를 간편하게 작성하고 양식을 공유하는 웹앱입니다.
 
-```bash
+## 구성
+
+| 구분 | 서비스 | 위치 |
+|---|---|---|
+| 코드 저장소 | GitHub | https://github.com/g-ilms58-jpg/ssam (비공개) |
+| 배포 | Vercel | 프로젝트 `ssam` (팀 sunny) — `main`에 push하면 자동 배포 |
+| DB·인증 | Supabase | 프로젝트 `ssam` (서울 리전, ref `kphdiajjmjphwiueirhs`) |
+| 프레임워크 | Next.js 16 + TypeScript + Tailwind | `src/` |
+
+## 로컬 실행
+
+```powershell
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+브라우저에서 http://localhost:3000 접속.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+환경변수는 `.env.local`에 있습니다 (git에 올라가지 않음). 새 PC에서는 `.env.example`을 복사해 값을 채우세요.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 이 PC의 네트워크 메모
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+학교망 필터가 `api.github.com`과 SSH 22번 포트를 차단합니다.
+- git push는 SSH 443 포트(`ssh.github.com`)로 우회하도록 `~/.ssh/config`에 설정되어 있습니다.
+- GitHub CLI(`gh`)는 이 네트워크에서 동작하지 않습니다.
+- Vercel CLI는 한글 컴퓨터 이름 때문에 로그인 오류가 나므로, Vercel 설정은 웹 대시보드에서 합니다.
